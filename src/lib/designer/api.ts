@@ -1,0 +1,95 @@
+import { ApiError } from '@/lib/api/envelope';
+import { designerListResponseSchema, type Designer } from '@/lib/designer/schema';
+
+const backendBaseUrl = (): string => process.env.BACKEND_URL ?? 'http://localhost:4000';
+
+type FetchDesignerListParams = {
+  limit?: number;
+  cursor?: string;
+  regionSido?: string;
+  regionSigungu?: string;
+};
+
+type DesignerListResult = {
+  data: Designer[];
+  nextCursor: string | null;
+};
+
+const fetchDesignerList = async (
+  params: FetchDesignerListParams = {},
+): Promise<DesignerListResult> => {
+  const url = new URL(`${backendBaseUrl()}/designers`);
+  url.searchParams.set('limit', String(params.limit ?? 20));
+  if (params.cursor) {
+    url.searchParams.set('cursor', params.cursor);
+  }
+  if (params.regionSido) {
+    url.searchParams.set('regionSido', params.regionSido);
+  }
+  if (params.regionSigungu) {
+    url.searchParams.set('regionSigungu', params.regionSigungu);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError('INTERNAL_ERROR', '디자이너 목록을 불러오지 못했습니다.', 500);
+  }
+
+  let json: unknown;
+  try {
+    json = await response.json();
+  } catch {
+    throw new ApiError('INTERNAL_ERROR', '응답을 해석하지 못했습니다.', response.status);
+  }
+
+  if (!response.ok) {
+    const code =
+      typeof json === 'object' && json !== null && 'code' in json && typeof json.code === 'string'
+        ? json.code
+        : 'INTERNAL_ERROR';
+    const message =
+      typeof json === 'object' &&
+      json !== null &&
+      'message' in json &&
+      typeof json.message === 'string'
+        ? json.message
+        : '디자이너 목록을 불러오지 못했습니다.';
+    throw new ApiError(code, message, response.status);
+  }
+
+  const parsed = designerListResponseSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new ApiError('INTERNAL_ERROR', '응답 형식이 올바르지 않습니다.', response.status);
+  }
+
+  return {
+    data: parsed.data.data,
+    nextCursor: parsed.data.nextCursor,
+  };
+};
+
+const formatDesignerStudio = (designer: Designer): string => {
+  const place = designer.workplaceName?.trim();
+  const area = [designer.regionSido, designer.regionSigungu].filter(Boolean).join(' ');
+  if (place && area) {
+    return `${place} · ${area}`;
+  }
+  if (place) {
+    return place;
+  }
+  if (area) {
+    return area;
+  }
+  if (designer.address?.trim()) {
+    return designer.address.trim();
+  }
+  return '근무지 미등록';
+};
+
+export { fetchDesignerList, formatDesignerStudio };
+export type { FetchDesignerListParams, DesignerListResult };

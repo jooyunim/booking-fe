@@ -1,25 +1,40 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
+import type { RegionCity } from '@/components/designer-list/region-data';
+import {
+  buildDesignersPath,
+  DESIGNER_SORT_VALUES,
+  type DesignerSort,
+} from '@/lib/designer/search-params';
 
 const SORT_OPTIONS = [
   { value: 'rating', label: '평점 높은순' },
   { value: 'reviewCount', label: '리뷰 많은순' },
   { value: 'reservationCount', label: '예약 많은순' },
-] as const;
-
-type SortValue = (typeof SORT_OPTIONS)[number]['value'];
+] as const satisfies ReadonlyArray<{ value: DesignerSort; label: string }>;
 
 type ResultBarProps = {
   totalCount: number;
+  currentSort: DesignerSort;
+  currentQ?: string;
+  currentRegionSido?: RegionCity;
+  currentRegionSigungu?: string;
 };
 
-export function ResultBar({ totalCount }: ResultBarProps) {
+export function ResultBar({
+  totalCount,
+  currentSort,
+  currentQ,
+  currentRegionSido,
+  currentRegionSigungu,
+}: ResultBarProps) {
+  const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [currentSort, setCurrentSort] = useState<SortValue>('rating');
   const selectedLabel =
     SORT_OPTIONS.find((option) => option.value === currentSort)?.label ?? '평점 높은순';
 
@@ -50,9 +65,19 @@ export function ResultBar({ totalCount }: ResultBarProps) {
     };
   }, [open]);
 
-  const handleSelectSort = (sort: SortValue) => {
-    setCurrentSort(sort);
+  const handleSelectSort = (sort: DesignerSort) => {
     setOpen(false);
+    if (sort === currentSort) {
+      return;
+    }
+    router.push(
+      buildDesignersPath({
+        q: currentQ,
+        regionSido: currentRegionSido,
+        regionSigungu: currentRegionSigungu,
+        sort,
+      }),
+    );
   };
 
   return (
@@ -112,3 +137,5 @@ export function ResultBar({ totalCount }: ResultBarProps) {
     </div>
   );
 }
+
+export { DESIGNER_SORT_VALUES };
