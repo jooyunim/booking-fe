@@ -5,7 +5,7 @@ import { HeroSearch } from '@/components/designer-list/hero-search';
 import { ResultBar } from '@/components/designer-list/result-bar';
 import { SiteHeader } from '@/components/site-header';
 import { getSession } from '@/lib/auth/session';
-import { fetchDesignerList, formatDesignerStudio } from '@/lib/designer/api';
+import { fetchDesignerList, formatDesignerStudio, formatMinPrice } from '@/lib/designer/api';
 import { parseDesignerListSearchParams } from '@/lib/designer/search-params';
 
 export const metadata: Metadata = {
@@ -23,25 +23,21 @@ export default async function DesignersPage({ searchParams }: DesignersPageProps
   const params = parseDesignerListSearchParams(await searchParams);
 
   let designers: Awaited<ReturnType<typeof fetchDesignerList>>['data'] = [];
+  let totalCount = 0;
   let listError: string | null = null;
 
   try {
     const result = await fetchDesignerList({
       limit: 20,
+      q: params.q,
       regionSido: params.regionSido,
       regionSigungu: params.regionSigungu,
     });
     designers = result.data;
+    totalCount = result.totalCount;
   } catch {
     listError = '디자이너 목록을 불러오지 못했습니다.';
   }
-
-  // BE `q` 미지원 — 현재 페이지 결과에서 닉네임만 클라 필터
-  const filteredDesigners = params.q
-    ? designers.filter((designer) =>
-        designer.nickname.toLowerCase().includes(params.q!.toLowerCase()),
-      )
-    : designers;
 
   return (
     <>
@@ -57,7 +53,7 @@ export default async function DesignersPage({ searchParams }: DesignersPageProps
         <div className="flex w-full flex-col gap-3 p-4 lg:px-[54px] lg:pb-[54px] lg:pt-7">
           <section aria-label="검색 결과" className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-4">
             <ResultBar
-              totalCount={filteredDesigners.length}
+              totalCount={totalCount}
               currentSort={params.sort}
               currentQ={params.q}
               currentRegionSido={params.regionSido}
@@ -65,19 +61,20 @@ export default async function DesignersPage({ searchParams }: DesignersPageProps
             />
             {listError ? (
               <p className="py-10 text-center text-sm text-muted">{listError}</p>
-            ) : filteredDesigners.length === 0 ? (
+            ) : designers.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted">
                 조건에 맞는 디자이너가 없습니다.
               </p>
             ) : (
               <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
-                {filteredDesigners.map((designer) => (
+                {designers.map((designer) => (
                   <li key={designer.id} className="min-w-0">
                     <DesignerCard
                       designer={{
                         id: designer.id,
                         name: designer.nickname,
                         studio: formatDesignerStudio(designer),
+                        minPriceLabel: formatMinPrice(designer.minPrice),
                       }}
                     />
                   </li>

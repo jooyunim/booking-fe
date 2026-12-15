@@ -6,6 +6,7 @@ const backendBaseUrl = (): string => process.env.BACKEND_URL ?? 'http://localhos
 type FetchDesignerListParams = {
   limit?: number;
   cursor?: string;
+  q?: string;
   regionSido?: string;
   regionSigungu?: string;
 };
@@ -13,6 +14,7 @@ type FetchDesignerListParams = {
 type DesignerListResult = {
   data: Designer[];
   nextCursor: string | null;
+  totalCount: number;
 };
 
 const fetchDesignerList = async (
@@ -22,6 +24,9 @@ const fetchDesignerList = async (
   url.searchParams.set('limit', String(params.limit ?? 20));
   if (params.cursor) {
     url.searchParams.set('cursor', params.cursor);
+  }
+  if (params.q) {
+    url.searchParams.set('q', params.q);
   }
   if (params.regionSido) {
     url.searchParams.set('regionSido', params.regionSido);
@@ -70,6 +75,7 @@ const fetchDesignerList = async (
   return {
     data: parsed.data.data,
     nextCursor: parsed.data.nextCursor,
+    totalCount: parsed.data.totalCount,
   };
 };
 
@@ -91,5 +97,12 @@ const formatDesignerStudio = (designer: Designer): string => {
   return '근무지 미등록';
 };
 
-export { fetchDesignerList, formatDesignerStudio };
+const formatMinPrice = (minPrice: number | null): string | null => {
+  if (minPrice === null) {
+    return null;
+  }
+  return `시술가 ${minPrice.toLocaleString('ko-KR')}원~`;
+};
+
+export { fetchDesignerList, formatDesignerStudio, formatMinPrice };
 export type { FetchDesignerListParams, DesignerListResult };

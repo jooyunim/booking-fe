@@ -5,6 +5,7 @@ export type DesignerCardData = {
   id: string;
   name: string;
   studio: string;
+  minPriceLabel?: string | null;
 };
 
 type DesignerCardProps = {
@@ -34,6 +35,11 @@ export function DesignerCard({ designer }: DesignerCardProps) {
             {designer.name}
           </h3>
           <p className="mt-[3px] truncate text-xs text-muted lg:text-sm">{designer.studio}</p>
+          {designer.minPriceLabel ? (
+            <p className="mt-1 truncate text-xs text-foreground lg:text-sm">
+              {designer.minPriceLabel}
+            </p>
+          ) : null}
         </div>
       </div>
 

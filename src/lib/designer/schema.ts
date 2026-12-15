@@ -12,6 +12,7 @@ const designerSchema = z.object({
   regionSido: z.string().nullable(),
   regionSigungu: z.string().nullable(),
   status: designerStatusSchema,
+  minPrice: z.number().int().nonnegative().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().nullable(),
@@ -23,6 +24,7 @@ const designerListResponseSchema = z.object({
   message: z.string(),
   data: z.array(designerSchema),
   nextCursor: z.string().nullable(),
+  totalCount: z.number().int().nonnegative(),
 });
 
 type Designer = z.infer<typeof designerSchema>;
