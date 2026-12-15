@@ -22,7 +22,6 @@ const LINK_GROUPS: readonly {
     title: '서비스',
     links: [
       { label: '디자이너 찾기', href: '/designers' },
-      { label: '스타일 둘러보기', href: '#' },
       { label: '예약 내역', href: '/reservations' },
     ],
   },
@@ -36,10 +35,7 @@ const LINK_GROUPS: readonly {
   },
   {
     title: '디자이너',
-    links: [
-      { label: '디자이너 입점', href: '#' },
-      { label: '디자이너 센터', href: '#' },
-    ],
+    links: [{ label: '디자이너 입점', href: '#' }],
   },
 ];
 
@@ -61,8 +57,8 @@ export function SiteFooter({ variant = 'default' }: SiteFooterProps) {
 
 function DefaultFooter() {
   return (
-    <footer className="flex w-full shrink-0 flex-col items-center bg-footer px-5 py-9 md:px-14 md:py-14">
-      <div className="flex w-full max-w-[1200px] flex-col gap-6 md:gap-9">
+    <footer className="flex w-full shrink-0 flex-col items-center bg-footer px-5 py-9 lg:px-[54px] lg:py-14">
+      <div className="flex w-full flex-col gap-6 md:gap-9">
         <div className="flex flex-col gap-6 whitespace-nowrap md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-2.5">
             <p className="text-[28px] font-bold leading-normal text-photo">mood.</p>

@@ -6,7 +6,7 @@ export function PortfolioGrid() {
       {Array.from({ length: PHOTO_COUNT }, (_, index) => (
         <li
           key={index}
-          className="h-[170px] rounded-[10px] bg-photo md:h-[240px] md:rounded-lg"
+          className="aspect-[3/4] overflow-hidden rounded-[10px] bg-photo md:rounded-lg"
           aria-hidden
         />
       ))}

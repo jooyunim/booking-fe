@@ -11,7 +11,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label="하단 메뉴"
-      className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-between border-t border-border bg-surface px-6 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-between border-t border-border bg-surface px-6 lg:hidden"
     >
       {TABS.map((tab) => {
         const className = `text-xs ${

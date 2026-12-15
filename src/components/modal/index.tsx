@@ -19,6 +19,8 @@ type ModalProps = {
   className?: string;
   /** auto: 모바일 바텀시트 / md+ 센터 다이얼로그 */
   variant?: ModalVariant;
+  /** 오버레이(배경) 클릭 시 */
+  onOverlayClick?: () => void;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
 };
@@ -47,6 +49,7 @@ export function Modal({
   children,
   className,
   variant = 'auto',
+  onOverlayClick,
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
 }: ModalProps) {
@@ -54,8 +57,9 @@ export function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-center bg-black/40 ${OVERLAY_CLASS[variant]}`}
+      className={`fixed inset-0 z-[100] flex justify-center bg-black/40 ${OVERLAY_CLASS[variant]}`}
       role="presentation"
+      onClick={onOverlayClick}
     >
       <div
         role="dialog"
@@ -63,6 +67,7 @@ export function Modal({
         aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby}
         className={`flex flex-col items-start overflow-hidden bg-surface ${PANEL_CLASS[variant]} ${className ?? ''}`}
+        onClick={(event) => event.stopPropagation()}
       >
         {showHandle ? (
           <div className={variant === 'auto' ? 'w-full md:hidden' : 'w-full'}>

@@ -80,3 +80,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
 }
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

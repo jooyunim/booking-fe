@@ -189,7 +189,7 @@ export function ProfileForm({ mode }: ProfileFormProps) {
             포트폴리오 사진
           </h2>
           <p className="text-[13px] font-normal leading-normal text-muted">
-            최대 12장 · 고객 리스트에 대표 3장이 먼저 보여요.
+            최대 12장 · 3:4 비율 · 고객 리스트에 대표 3장이 먼저 보여요.
           </p>
         </div>
 
@@ -198,14 +198,14 @@ export function ProfileForm({ mode }: ProfileFormProps) {
             ? Array.from({ length: EDIT_DATA.portfolioCount }, (_, index) => (
                 <div
                   key={`portfolio-${index}`}
-                  className="h-[100px] overflow-hidden rounded-xl bg-photo md:h-[120px]"
+                  className="aspect-[3/4] overflow-hidden rounded-xl bg-photo"
                   aria-hidden
                 />
               ))
             : null}
           <button
             type="button"
-            className="flex h-[100px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed border-accent md:h-[120px]"
+            className="flex aspect-[3/4] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed border-accent"
           >
             <Icon src="/icons/plus.svg" width={22} height={22} />
             <span className="text-xs font-medium leading-normal text-brand">사진 추가</span>
