@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { safeNextPath } from '@/lib/auth/safe-next-path';
+import { fetchSession } from '@/lib/auth/session';
 
 const backendBaseUrl = (): string => process.env.BACKEND_URL ?? 'http://localhost:4000';
 
@@ -23,22 +24,11 @@ export async function GET(request: Request) {
   const accessToken = cookieStore.get('access_token')?.value;
   const refreshToken = cookieStore.get('refresh_token')?.value;
 
-  if (accessToken) {
-    try {
-      const meResponse = await fetch(`${backendBaseUrl()}/auth/me`, {
-        method: 'GET',
-        headers: {
-          Cookie: `access_token=${accessToken}`,
-        },
-        cache: 'no-store',
-      });
-
-      if (meResponse.ok) {
-        return NextResponse.redirect(new URL(nextPath, requestUrl.origin));
-      }
-    } catch {
-      // fall through to refresh
-    }
+  // private 레이아웃과 같은 기준(`fetchSession`)으로 판단해야 서로 다시 보내는 루프가 생기지 않는다.
+  const session = await fetchSession(accessToken);
+  if (session.status !== 'unauthenticated') {
+    // `unavailable`이면 next로 보내 레이아웃이 에러로 끝낸다(재인증해도 해결되지 않음).
+    return NextResponse.redirect(new URL(nextPath, requestUrl.origin));
   }
 
   if (!refreshToken) {
