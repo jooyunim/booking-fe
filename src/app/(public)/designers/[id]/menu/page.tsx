@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { ServiceMenu } from '@/components/designer-detail/service-menu';
-import { isApiError } from '@/lib/api/client';
 import {
   fetchDesignerById,
   fetchDesignerServices,
   formatServiceDuration,
   formatServicePrice,
 } from '@/lib/designer/api';
+import { fetchDesignerOrNotFound } from '@/lib/designer/fetch-designer-or-not-found';
 
 type DesignerMenuPageProps = {
   params: Promise<{ id: string }>;
@@ -30,19 +29,7 @@ export async function generateMetadata({ params }: DesignerMenuPageProps): Promi
 export default async function DesignerMenuPage({ params }: DesignerMenuPageProps) {
   const { id } = await params;
 
-  try {
-    await fetchDesignerById(id);
-  } catch (error) {
-    if (
-      isApiError(error) &&
-      (error.status === 404 ||
-        error.code === 'DESIGNER_NOT_FOUND' ||
-        error.code === 'VALIDATION_FAILED')
-    ) {
-      notFound();
-    }
-    throw error;
-  }
+  await fetchDesignerOrNotFound(id);
 
   let servicesError: string | null = null;
   let items: Awaited<ReturnType<typeof fetchDesignerServices>> = [];

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { toShopInfoData } from '@/components/designer-detail/data';
 import { ShopInfo } from '@/components/designer-detail/shop-info';
-import { isApiError } from '@/lib/api/client';
 import {
   fetchDesignerById,
   fetchDesignerScheduleExceptions,
   fetchDesignerWeeklySchedules,
 } from '@/lib/designer/api';
+import { fetchDesignerOrNotFound } from '@/lib/designer/fetch-designer-or-not-found';
 import type { ScheduleException, WeeklySchedule } from '@/lib/designer/schema';
 
 type DesignerShopPageProps = {
@@ -31,20 +30,7 @@ export async function generateMetadata({ params }: DesignerShopPageProps): Promi
 export default async function DesignerShopPage({ params }: DesignerShopPageProps) {
   const { id } = await params;
 
-  let designer;
-  try {
-    designer = await fetchDesignerById(id);
-  } catch (error) {
-    if (
-      isApiError(error) &&
-      (error.status === 404 ||
-        error.code === 'DESIGNER_NOT_FOUND' ||
-        error.code === 'VALIDATION_FAILED')
-    ) {
-      notFound();
-    }
-    throw error;
-  }
+  const designer = await fetchDesignerOrNotFound(id);
 
   let schedules: WeeklySchedule[] = [];
   let exceptions: ScheduleException[] = [];
