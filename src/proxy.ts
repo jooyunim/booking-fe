@@ -8,7 +8,7 @@ const PRIVATE_PATH_PREFIXES = ['/account', '/reservations', '/studio', '/notific
 const isPrivatePath = (pathname: string): boolean =>
   PRIVATE_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const pathname = `${request.nextUrl.pathname}${request.nextUrl.search}`;
 
   // refresh 쿠키는 `Path=/auth`라 여기선 보이지 않는다. continue에서 refresh 또는 로그인으로 보낸다.
