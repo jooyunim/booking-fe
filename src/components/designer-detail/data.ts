@@ -10,6 +10,10 @@ import {
   formatExceptionNote,
   formatWeekdayLabel,
 } from '@/lib/designer/api';
+import {
+  formatCancelPolicyNote,
+  formatCancelPolicySummary,
+} from '@/lib/designer/cancel-policy-copy';
 import type { Designer, ScheduleException, WeeklySchedule } from '@/lib/designer/schema';
 
 const toDesignerProfileData = (designer: Designer): DesignerProfileData => ({
@@ -78,8 +82,8 @@ const toShopInfoData = ({
     hoursNotice: schedules.length > 0 ? '마지막 예약은 영업 종료 30분 전까지 가능해요.' : null,
     exceptions: toShopExceptionRows(exceptions),
     hoursError,
-    cancelPolicy: null,
-    cancelNote: null,
+    cancelPolicy: formatCancelPolicySummary(designer),
+    cancelNote: formatCancelPolicyNote(designer),
   };
 };
 

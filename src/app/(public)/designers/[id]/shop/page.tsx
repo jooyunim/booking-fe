@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: DesignerShopPageProps): Promi
     const designer = await fetchDesignerById(id);
     return {
       title: `매장 정보 · ${designer.nickname}`,
-      description: `${designer.nickname} 디자이너의 매장 정보를 확인해 보세요.`,
+      description: `${designer.nickname} 디자이너의 매장 정보와 취소 정책을 확인해 보세요.`,
     };
   } catch {
     return { title: '매장 정보' };
