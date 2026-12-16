@@ -8,20 +8,18 @@ import {
   type RegionCity,
   type RegionSelection,
 } from '@/components/designer-list/region-city-picker';
-import { buildDesignersPath, type DesignerSort } from '@/lib/designer/search-params';
+import { buildDesignersPath } from '@/lib/designer/search-params';
 
 type HeroSearchProps = {
   initialQ?: string;
   initialRegionSido?: RegionCity | null;
   initialRegionSigungu?: string | null;
-  currentSort?: DesignerSort;
 };
 
 export function HeroSearch({
   initialQ = '',
   initialRegionSido = null,
   initialRegionSigungu = null,
-  currentSort = 'rating',
 }: HeroSearchProps) {
   const router = useRouter();
   const [regionOpen, setRegionOpen] = useState(false);
@@ -42,10 +40,10 @@ export function HeroSearch({
   }) => {
     router.push(
       buildDesignersPath({
-        q: next.q ?? q,
+        // 검색어는 제출한 값만 쓴다. 지역만 바꿀 때 입력 중인(제출 전) 검색어가 따라가지 않게 한다.
+        q: next.q ?? initialQ,
         regionSido: next.regionSido === undefined ? regionSido : next.regionSido,
         regionSigungu: next.regionSigungu === undefined ? regionSigungu : next.regionSigungu,
-        sort: currentSort,
       }),
     );
   };
