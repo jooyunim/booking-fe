@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { Icon } from '@/components/icon';
 import { isApiError } from '@/lib/api/client';
-import { parseApiResponse } from '@/lib/api/envelope';
 import {
   cancelPolicyFormSchema,
   type CancelPolicyFormValues,
 } from '@/lib/designer/cancel-policy-form.schema';
-import { designerSchema, type CancelPolicy } from '@/lib/designer/schema';
+import type { CancelPolicy } from '@/lib/designer/schema';
+import { useUpdateCancelPolicy } from '@/lib/designer/use-update-cancel-policy';
 
 type CancelPolicyOption = {
   id: CancelPolicy;
@@ -50,6 +50,7 @@ type CancelPolicyFormProps = {
 
 export function CancelPolicyForm({ designerId, initialValues }: CancelPolicyFormProps) {
   const router = useRouter();
+  const updateCancelPolicy = useUpdateCancelPolicy(designerId);
   const {
     register,
     handleSubmit,
@@ -76,25 +77,14 @@ export function CancelPolicyForm({ designerId, initialValues }: CancelPolicyForm
   const onSubmit = handleSubmit(async (values) => {
     clearErrors('root');
 
-    let response: Response;
-    try {
-      response = await fetch(`/api/designers/${encodeURIComponent(designerId)}`, {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cancelPolicy: values.cancelPolicy,
-          cancelBeforeDays: values.cancelPolicy === 'BEFORE_DAYS' ? values.cancelBeforeDays : null,
-          cancelNotice: values.cancelNotice.trim() === '' ? null : values.cancelNotice.trim(),
-        }),
-      });
-    } catch {
-      setError('root', { message: '취소 정책을 저장하지 못했습니다.' });
-      return;
-    }
+    const notice = values.cancelNotice.trim();
 
     try {
-      await parseApiResponse(response, designerSchema);
+      await updateCancelPolicy.mutateAsync({
+        cancelPolicy: values.cancelPolicy,
+        cancelBeforeDays: values.cancelPolicy === 'BEFORE_DAYS' ? values.cancelBeforeDays : null,
+        cancelNotice: notice === '' ? null : notice,
+      });
       router.refresh();
     } catch (error) {
       if (isApiError(error)) {
