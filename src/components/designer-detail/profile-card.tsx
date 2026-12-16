@@ -5,8 +5,8 @@ export type DesignerProfileData = {
   name: string;
   studio: string;
   tags: readonly string[];
-  ratingSummary: string;
-  ratingShort: string;
+  ratingSummary: string | null;
+  ratingShort: string | null;
 };
 
 type ProfileCardProps = {
@@ -48,23 +48,27 @@ function MobileLayout({ designer }: ProfileCardProps) {
             </span>
           </div>
           <p className="text-xs text-muted">{designer.studio}</p>
-          <p className="flex items-center gap-[5px] text-[13px] font-medium text-foreground">
-            <Icon src="/icons/star.svg" width={14} height={14} />
-            <span>{designer.ratingShort}</span>
-          </p>
+          {designer.ratingShort ? (
+            <p className="flex items-center gap-[5px] text-[13px] font-medium text-foreground">
+              <Icon src="/icons/star.svg" width={14} height={14} />
+              <span>{designer.ratingShort}</span>
+            </p>
+          ) : null}
         </div>
       </div>
 
-      <ul className="flex flex-wrap gap-1.5">
-        {designer.tags.map((tag) => (
-          <li
-            key={tag}
-            className="rounded-[14px] bg-chip px-[11px] py-[5px] text-xs text-foreground"
-          >
-            {tag}
-          </li>
-        ))}
-      </ul>
+      {designer.tags.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {designer.tags.map((tag) => (
+            <li
+              key={tag}
+              className="rounded-[14px] bg-chip px-[11px] py-[5px] text-xs text-foreground"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -94,18 +98,22 @@ function DesktopLayout({ designer }: ProfileCardProps) {
 
         <p className="text-[15px] text-muted">{designer.studio}</p>
 
-        <ul className="flex flex-wrap gap-1.5">
-          {designer.tags.map((tag) => (
-            <li key={tag} className="rounded-2xl bg-chip px-3.5 py-1.5 text-sm text-foreground">
-              {tag}
-            </li>
-          ))}
-        </ul>
+        {designer.tags.length > 0 ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {designer.tags.map((tag) => (
+              <li key={tag} className="rounded-2xl bg-chip px-3.5 py-1.5 text-sm text-foreground">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
-        <p className="flex items-center gap-[5px] text-sm font-medium text-foreground">
-          <Icon src="/icons/star.svg" width={15} height={15} />
-          <span>{designer.ratingSummary}</span>
-        </p>
+        {designer.ratingSummary ? (
+          <p className="flex items-center gap-[5px] text-sm font-medium text-foreground">
+            <Icon src="/icons/star.svg" width={15} height={15} />
+            <span>{designer.ratingSummary}</span>
+          </p>
+        ) : null}
       </div>
 
       <button type="button" aria-label="찜하기" className="shrink-0">

@@ -17,10 +17,10 @@ export type ShopInfoData = {
   storeName: string;
   address: string;
   hours: readonly ShopHoursRow[];
-  hoursNotice: string;
+  hoursNotice: string | null;
   exceptions: readonly ShopExceptionRow[];
-  cancelPolicy: string;
-  cancelNote: string;
+  cancelPolicy: string | null;
+  cancelNote: string | null;
 };
 
 type ShopInfoProps = {
@@ -73,63 +73,80 @@ export function ShopInfo({ data }: ShopInfoProps) {
         </button>
       </section>
 
-      <section
-        aria-labelledby="shop-hours-heading"
-        className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-surface p-[18px] md:p-6"
-      >
-        <h2 id="shop-hours-heading" className="text-lg font-bold text-foreground">
-          영업시간
-        </h2>
+      {data.hours.length > 0 || data.exceptions.length > 0 ? (
+        <section
+          aria-labelledby="shop-hours-heading"
+          className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-surface p-[18px] md:p-6"
+        >
+          <h2 id="shop-hours-heading" className="text-lg font-bold text-foreground">
+            영업시간
+          </h2>
 
-        <ul className="flex w-full flex-col gap-3">
-          {data.hours.map((row) => (
-            <li key={row.label} className="flex w-full items-start justify-between text-sm">
-              <span className={`font-medium ${row.muted ? 'text-muted' : 'text-foreground'}`}>
-                {row.label}
-              </span>
-              <span
-                className={row.danger ? 'font-medium text-danger' : 'font-normal text-foreground'}
-              >
-                {row.value}
-              </span>
-            </li>
-          ))}
-        </ul>
+          {data.hours.length > 0 ? (
+            <ul className="flex w-full flex-col gap-3">
+              {data.hours.map((row) => (
+                <li key={row.label} className="flex w-full items-start justify-between text-sm">
+                  <span className={`font-medium ${row.muted ? 'text-muted' : 'text-foreground'}`}>
+                    {row.label}
+                  </span>
+                  <span
+                    className={
+                      row.danger ? 'font-medium text-danger' : 'font-normal text-foreground'
+                    }
+                  >
+                    {row.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">등록된 주간 영업시간이 없어요.</p>
+          )}
 
-        <p className="flex w-full items-center gap-2 rounded-[10px] bg-summary px-3.5 py-2.5 text-xs text-muted">
-          <Icon src="/icons/clock.svg" width={15} height={15} />
-          <span>{data.hoursNotice}</span>
-        </p>
+          {data.hoursNotice ? (
+            <p className="flex w-full items-center gap-2 rounded-[10px] bg-summary px-3.5 py-2.5 text-xs text-muted">
+              <Icon src="/icons/clock.svg" width={15} height={15} />
+              <span>{data.hoursNotice}</span>
+            </p>
+          ) : null}
 
-        <div className="h-px w-full bg-border" aria-hidden />
+          {data.exceptions.length > 0 ? (
+            <>
+              <div className="h-px w-full bg-border" aria-hidden />
+              <h3 className="text-[13px] font-bold text-foreground">휴무 · 예외일</h3>
+              <ul className="flex w-full flex-col gap-3">
+                {data.exceptions.map((row) => (
+                  <li
+                    key={row.date}
+                    className="flex w-full items-start justify-between text-[13px]"
+                  >
+                    <span className="font-normal text-foreground">{row.date}</span>
+                    <span className="font-medium text-muted">{row.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
+      ) : null}
 
-        <h3 className="text-[13px] font-bold text-foreground">휴무 · 예외일</h3>
+      {data.cancelPolicy ? (
+        <section
+          aria-labelledby="cancel-policy-heading"
+          className="flex w-full flex-col gap-2.5 rounded-2xl border border-border bg-surface p-[18px] md:p-6"
+        >
+          <h2 id="cancel-policy-heading" className="text-lg font-bold text-foreground">
+            취소 정책
+          </h2>
 
-        <ul className="flex w-full flex-col gap-3">
-          {data.exceptions.map((row) => (
-            <li key={row.date} className="flex w-full items-start justify-between text-[13px]">
-              <span className="font-normal text-foreground">{row.date}</span>
-              <span className="font-medium text-muted">{row.note}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <p className="flex w-full items-center gap-2 rounded-[10px] bg-success-bg px-3.5 py-3 text-[13px] font-medium text-success">
+            <Icon src="/icons/check-success.svg" width={16} height={16} />
+            <span>{data.cancelPolicy}</span>
+          </p>
 
-      <section
-        aria-labelledby="cancel-policy-heading"
-        className="flex w-full flex-col gap-2.5 rounded-2xl border border-border bg-surface p-[18px] md:p-6"
-      >
-        <h2 id="cancel-policy-heading" className="text-lg font-bold text-foreground">
-          취소 정책
-        </h2>
-
-        <p className="flex w-full items-center gap-2 rounded-[10px] bg-success-bg px-3.5 py-3 text-[13px] font-medium text-success">
-          <Icon src="/icons/check-success.svg" width={16} height={16} />
-          <span>{data.cancelPolicy}</span>
-        </p>
-
-        <p className="w-full text-xs text-muted">{data.cancelNote}</p>
-      </section>
+          {data.cancelNote ? <p className="w-full text-xs text-muted">{data.cancelNote}</p> : null}
+        </section>
+      ) : null}
     </div>
   );
 }

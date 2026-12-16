@@ -1,9 +1,10 @@
 import { Icon } from '@/components/icon';
 
 export type ServiceMenuItem = {
+  id: string;
   name: string;
   duration: string;
-  description: string;
+  description?: string | null;
   price: string;
 };
 
@@ -27,29 +28,35 @@ export function ServiceMenu({ items }: ServiceMenuProps) {
           </div>
         </header>
 
-        <ul>
-          {items.map((item, index) => (
-            <li key={item.name}>
-              {index > 0 ? <div className="h-px w-full bg-border" aria-hidden /> : null}
-              <article className="flex w-full items-center gap-3.5 py-3.5 md:py-[18px]">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-[15px] font-bold text-foreground md:text-base">
-                      {item.name}
-                    </h3>
-                    <span className="rounded-[10px] bg-chip px-2 py-0.5 text-[11px] font-medium text-muted">
-                      {item.duration}
-                    </span>
+        {items.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted">등록된 시술이 없습니다.</p>
+        ) : (
+          <ul>
+            {items.map((item, index) => (
+              <li key={item.id}>
+                {index > 0 ? <div className="h-px w-full bg-border" aria-hidden /> : null}
+                <article className="flex w-full items-center gap-3.5 py-3.5 md:py-[18px]">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-[15px] font-bold text-foreground md:text-base">
+                        {item.name}
+                      </h3>
+                      <span className="rounded-[10px] bg-chip px-2 py-0.5 text-[11px] font-medium text-muted">
+                        {item.duration}
+                      </span>
+                    </div>
+                    {item.description ? (
+                      <p className="text-[13px] text-muted">{item.description}</p>
+                    ) : null}
                   </div>
-                  <p className="text-[13px] text-muted">{item.description}</p>
-                </div>
-                <p className="shrink-0 text-[15px] font-bold text-foreground md:text-[17px]">
-                  {item.price}
-                </p>
-              </article>
-            </li>
-          ))}
-        </ul>
+                  <p className="shrink-0 text-[15px] font-bold text-foreground md:text-[17px]">
+                    {item.price}
+                  </p>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <p className="flex w-full items-center gap-2 rounded-xl bg-summary px-4 py-3 text-xs text-muted">
