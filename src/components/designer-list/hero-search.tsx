@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Icon } from '@/components/icon';
 import {
@@ -7,26 +8,58 @@ import {
   type RegionCity,
   type RegionSelection,
 } from '@/components/designer-list/region-city-picker';
+import { buildDesignersPath } from '@/lib/designer/search-params';
 
-export function HeroSearch() {
+type HeroSearchProps = {
+  initialQ?: string;
+  initialRegionSido?: RegionCity | null;
+  initialRegionSigungu?: string | null;
+};
+
+export function HeroSearch({
+  initialQ = '',
+  initialRegionSido = null,
+  initialRegionSigungu = null,
+}: HeroSearchProps) {
+  const router = useRouter();
   const [regionOpen, setRegionOpen] = useState(false);
-  const [regionCity, setRegionCity] = useState<RegionCity | null>(null);
-  const [regionDistrict, setRegionDistrict] = useState<string | null>(null);
-  const [q, setQ] = useState('');
+  const [regionSido, setRegionSido] = useState<RegionCity | null>(initialRegionSido);
+  const [regionSigungu, setRegionSigungu] = useState<string | null>(initialRegionSigungu);
+  const [q, setQ] = useState(initialQ);
 
-  const regionLabel = regionCity
-    ? regionDistrict
-      ? `${regionCity} ${regionDistrict}`
-      : regionCity
+  const regionLabel = regionSido
+    ? regionSigungu
+      ? `${regionSido} ${regionSigungu}`
+      : regionSido
     : '지역 선택';
 
+  const navigate = (next: {
+    q?: string;
+    regionSido?: RegionCity | null;
+    regionSigungu?: string | null;
+  }) => {
+    router.push(
+      buildDesignersPath({
+        // 검색어는 제출한 값만 쓴다. 지역만 바꿀 때 입력 중인(제출 전) 검색어가 따라가지 않게 한다.
+        q: next.q ?? initialQ,
+        regionSido: next.regionSido === undefined ? regionSido : next.regionSido,
+        regionSigungu: next.regionSigungu === undefined ? regionSigungu : next.regionSigungu,
+      }),
+    );
+  };
+
   const handleRegionConfirm = (selection: RegionSelection) => {
-    setRegionCity(selection.city);
-    setRegionDistrict(selection.district);
+    setRegionSido(selection.city);
+    setRegionSigungu(selection.district);
+    navigate({
+      regionSido: selection.city,
+      regionSigungu: selection.district,
+    });
   };
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    navigate({ q });
   };
 
   return (
@@ -88,8 +121,8 @@ export function HeroSearch() {
 
       {regionOpen ? (
         <RegionCityPicker
-          selectedCity={regionCity}
-          selectedDistrict={regionDistrict}
+          selectedCity={regionSido}
+          selectedDistrict={regionSigungu}
           onClose={() => setRegionOpen(false)}
           onConfirm={handleRegionConfirm}
         />
