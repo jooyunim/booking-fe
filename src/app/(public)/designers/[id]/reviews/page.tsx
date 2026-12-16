@@ -1,15 +1,32 @@
 import type { Metadata } from 'next';
-import { DESIGNER_DETAIL } from '@/components/designer-detail/data';
 import {
   ReviewSection,
   type DesignerReviewItem,
   type ReviewDistributionItem,
 } from '@/components/designer-detail/review-section';
+import { isApiError } from '@/lib/api/client';
+import { fetchDesignerById } from '@/lib/designer/api';
 
-export const metadata: Metadata = {
-  title: `리뷰 · ${DESIGNER_DETAIL.name}`,
-  description: '김소연 디자이너의 리뷰를 확인해 보세요.',
+type DesignerReviewsPageProps = {
+  params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({ params }: DesignerReviewsPageProps): Promise<Metadata> {
+  const { id } = await params;
+
+  try {
+    const designer = await fetchDesignerById(id);
+    return {
+      title: `리뷰 · ${designer.nickname}`,
+      description: `${designer.nickname} 디자이너의 리뷰를 확인해 보세요.`,
+    };
+  } catch (error) {
+    if (isApiError(error) && (error.status === 404 || error.code === 'DESIGNER_NOT_FOUND')) {
+      return { title: '리뷰' };
+    }
+    return { title: '리뷰' };
+  }
+}
 
 const DISTRIBUTION: readonly ReviewDistributionItem[] = [
   { score: 5, count: 198, barClassName: 'w-full' },
