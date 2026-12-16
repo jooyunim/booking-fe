@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Notification">
+<g id="icon/bell">
+<path id="Vector" d="M5 10.6667C5 9.34058 5.52678 8.06881 6.46447 7.13113C7.40215 6.19345 8.67392 5.66667 10 5.66667C11.3261 5.66667 12.5979 6.19345 13.5355 7.13113C14.4732 8.06881 15 9.34058 15 10.6667C15 16.5 17.5 18.1667 17.5 18.1667H2.5C2.5 18.1667 5 16.5 5 10.6667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#3E2F23"/>
+<path id="Vector_2" d="M8.58333 21.5C8.72282 21.7537 8.92787 21.9653 9.17708 22.1127C9.42628 22.26 9.71048 22.3378 10 22.3378C10.2895 22.3378 10.5737 22.26 10.8229 22.1127C11.0721 21.9653 11.2772 21.7537 11.4167 21.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#3E2F23"/>
+</g>
+<circle id="Unread Dot" cx="18" cy="6" r="3.25" fill="#E5604D" stroke-width="1.5" stroke="white"/>
+</g>
+</svg>

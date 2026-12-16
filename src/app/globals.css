@@ -1,26 +1,90 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f3;
+  --foreground: #3e2f23;
+  --surface: #ffffff;
+  --hero: #efe6dc;
+  --brand: #8b6b4f;
+  --accent: #a8846a;
+  --muted: #8a7a6b;
+  --placeholder: #9a8b7c;
+  --border: #e8e0d6;
+  --border-soft: #e1d6c9;
+  --chip: #f3ede6;
+  --photo: #d9c9b8;
+  --online: #5bae7b;
+  --success-bg: #e5f3ec;
+  --danger: #d64545;
+  --danger-bg: #fdecea;
+  --role-selected: #f6eee6;
+  --hint: #a89a8c;
+  --surface-tint: #fdfaf6;
+  --toast-desc: #d9cfc3;
+  --summary: #f8f4ef;
+  --calendar-muted: #c9beb2;
+  --slot-disabled: #f1ece6;
+  --slot-disabled-fg: #bfb3a6;
+  --success: #3f9068;
+  --danger-border: #ebc3bf;
+  --neutral-badge: #ede6de;
+  --neutral-badge-fg: #b5a899;
+  --canceled-bg: #efefef;
+  --canceled-fg: #8a8a8a;
+  --warning: #c9701c;
+  --warning-bg: #fdf0e1;
+  --footer: #2e2219;
+  --footer-divider: #5a4a3c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-hero: var(--hero);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-placeholder: var(--placeholder);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-chip: var(--chip);
+  --color-photo: var(--photo);
+  --color-online: var(--online);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-role-selected: var(--role-selected);
+  --color-hint: var(--hint);
+  --color-surface-tint: var(--surface-tint);
+  --color-toast-desc: var(--toast-desc);
+  --color-summary: var(--summary);
+  --color-calendar-muted: var(--calendar-muted);
+  --color-slot-disabled: var(--slot-disabled);
+  --color-slot-disabled-fg: var(--slot-disabled-fg);
+  --color-success: var(--success);
+  --color-danger-border: var(--danger-border);
+  --color-neutral-badge: var(--neutral-badge);
+  --color-neutral-badge-fg: var(--neutral-badge-fg);
+  --color-canceled-bg: var(--canceled-bg);
+  --color-canceled-fg: var(--canceled-fg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-footer: var(--footer);
+  --color-footer-divider: var(--footer-divider);
+  --font-sans: var(--font-noto-sans-kr);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
