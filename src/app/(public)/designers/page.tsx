@@ -4,6 +4,7 @@ import { DesignerCard, type DesignerCardData } from '@/components/designer-list/
 import { HeroSearch } from '@/components/designer-list/hero-search';
 import { ResultBar } from '@/components/designer-list/result-bar';
 import { SiteHeader } from '@/components/site-header';
+import { getSession } from '@/lib/auth/session';
 
 export const metadata: Metadata = {
   title: '디자이너 찾기',
@@ -28,10 +29,13 @@ const DESIGNERS: readonly DesignerCardData[] = [
   },
 ];
 
-export default function DesignersPage() {
+export default async function DesignersPage() {
+  const session = await getSession();
+  const displayName = session?.nickname ?? session?.name;
+
   return (
     <>
-      <SiteHeader variant="member" />
+      <SiteHeader variant={session ? 'member' : 'guest'} displayName={displayName ?? undefined} />
       <main className="flex w-full flex-1 flex-col pb-16 lg:pb-0">
         <HeroSearch />
         <div className="flex w-full flex-col gap-3 p-4 lg:px-[54px] lg:pb-[54px] lg:pt-7">
