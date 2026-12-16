@@ -46,24 +46,25 @@ const readErrorPayload = (
   return { code, message };
 };
 
-const fetchDesignerList = async (
-  params: FetchDesignerListParams = {},
-): Promise<DesignerListResult> => {
-  const url = new URL(`${backendBaseUrl()}/designers`);
-  url.searchParams.set('limit', String(params.limit ?? 20));
+const buildDesignerListSearch = (params: FetchDesignerListParams): URLSearchParams => {
+  const search = new URLSearchParams();
+  search.set('limit', String(params.limit ?? 20));
   if (params.cursor) {
-    url.searchParams.set('cursor', params.cursor);
+    search.set('cursor', params.cursor);
   }
   if (params.q) {
-    url.searchParams.set('q', params.q);
+    search.set('q', params.q);
   }
   if (params.regionSido) {
-    url.searchParams.set('regionSido', params.regionSido);
+    search.set('regionSido', params.regionSido);
   }
   if (params.regionSigungu) {
-    url.searchParams.set('regionSigungu', params.regionSigungu);
+    search.set('regionSigungu', params.regionSigungu);
   }
+  return search;
+};
 
+const requestDesignerList = async (url: string): Promise<DesignerListResult> => {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -164,6 +165,23 @@ const fetchDesignerServices = async (designerId: string): Promise<DesignerServic
 
   return parsed.data.data;
 };
+
+/** 서버(RSC)에서 BE를 직접 호출한다. */
+const fetchDesignerList = async (
+  params: FetchDesignerListParams = {},
+): Promise<DesignerListResult> =>
+  requestDesignerList(
+    `${backendBaseUrl()}/designers?${buildDesignerListSearch(params).toString()}`,
+  );
+
+/**
+ * 브라우저에서 호출한다. `/designers`는 FE 페이지와 경로가 겹쳐
+ * `/api/designers` rewrite(next.config)로 BE에 보낸다.
+ */
+const fetchDesignerListFromClient = async (
+  params: FetchDesignerListParams = {},
+): Promise<DesignerListResult> =>
+  requestDesignerList(`/api/designers?${buildDesignerListSearch(params).toString()}`);
 
 const formatDesignerStudio = (designer: Designer): string => {
   const place = designer.workplaceName?.trim();
@@ -305,6 +323,7 @@ const formatExceptionNote = (exception: ScheduleException): string => {
 
 export {
   fetchDesignerList,
+  fetchDesignerListFromClient,
   fetchDesignerById,
   fetchDesignerServices,
   fetchDesignerWeeklySchedules,

@@ -19,6 +19,8 @@ export type ShopInfoData = {
   hours: readonly ShopHoursRow[];
   hoursNotice: string | null;
   exceptions: readonly ShopExceptionRow[];
+  /** 영업시간·예외일 조회 실패 안내. 있으면 비어 있어도 섹션을 보여준다. */
+  hoursError: string | null;
   cancelPolicy: string | null;
   cancelNote: string | null;
 };
@@ -73,7 +75,7 @@ export function ShopInfo({ data }: ShopInfoProps) {
         </button>
       </section>
 
-      {data.hours.length > 0 || data.exceptions.length > 0 ? (
+      {data.hoursError || data.hours.length > 0 || data.exceptions.length > 0 ? (
         <section
           aria-labelledby="shop-hours-heading"
           className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-surface p-[18px] md:p-6"
@@ -81,6 +83,12 @@ export function ShopInfo({ data }: ShopInfoProps) {
           <h2 id="shop-hours-heading" className="text-lg font-bold text-foreground">
             영업시간
           </h2>
+
+          {data.hoursError ? (
+            <p role="alert" className="text-sm text-danger">
+              {data.hoursError}
+            </p>
+          ) : null}
 
           {data.hours.length > 0 ? (
             <ul className="flex w-full flex-col gap-3">
@@ -99,7 +107,7 @@ export function ShopInfo({ data }: ShopInfoProps) {
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : data.hoursError ? null : (
             <p className="text-sm text-muted">등록된 주간 영업시간이 없어요.</p>
           )}
 

@@ -62,9 +62,15 @@ type ToShopInfoDataInput = {
   designer: Designer;
   schedules: readonly WeeklySchedule[];
   exceptions: readonly ScheduleException[];
+  hoursError?: string | null;
 };
 
-const toShopInfoData = ({ designer, schedules, exceptions }: ToShopInfoDataInput): ShopInfoData => {
+const toShopInfoData = ({
+  designer,
+  schedules,
+  exceptions,
+  hoursError = null,
+}: ToShopInfoDataInput): ShopInfoData => {
   const region = [designer.regionSido, designer.regionSigungu].filter(Boolean).join(' ');
   const address = designer.address?.trim() || region || '주소 미등록';
 
@@ -75,6 +81,7 @@ const toShopInfoData = ({ designer, schedules, exceptions }: ToShopInfoDataInput
     hours: toShopHoursRows(schedules),
     hoursNotice: schedules.length > 0 ? '마지막 예약은 영업 종료 30분 전까지 가능해요.' : null,
     exceptions: toShopExceptionRows(exceptions),
+    hoursError,
     cancelPolicy: formatCancelPolicySummary(designer),
     cancelNote: formatCancelPolicyNote(designer),
   };

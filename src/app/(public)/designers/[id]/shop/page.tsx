@@ -32,18 +32,19 @@ export default async function DesignerShopPage({ params }: DesignerShopPageProps
 
   const designer = await fetchDesignerOrNotFound(id);
 
-  let schedules: WeeklySchedule[] = [];
-  let exceptions: ScheduleException[] = [];
-
-  try {
-    [schedules, exceptions] = await Promise.all([
-      fetchDesignerWeeklySchedules(id),
-      fetchDesignerScheduleExceptions(id),
-    ]);
-  } catch {
-    schedules = [];
-    exceptions = [];
-  }
+  // 한쪽이 실패해도 다른 쪽 결과는 보여주고, 실패 사실은 안내한다.
+  const [schedulesResult, exceptionsResult] = await Promise.allSettled([
+    fetchDesignerWeeklySchedules(id),
+    fetchDesignerScheduleExceptions(id),
+  ]);
+  const schedules: WeeklySchedule[] =
+    schedulesResult.status === 'fulfilled' ? schedulesResult.value : [];
+  const exceptions: ScheduleException[] =
+    exceptionsResult.status === 'fulfilled' ? exceptionsResult.value : [];
+  const hoursError =
+    schedulesResult.status === 'rejected' || exceptionsResult.status === 'rejected'
+      ? '영업시간 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'
+      : null;
 
   return (
     <ShopInfo
@@ -51,6 +52,7 @@ export default async function DesignerShopPage({ params }: DesignerShopPageProps
         designer,
         schedules,
         exceptions,
+        hoursError,
       })}
     />
   );
