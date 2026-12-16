@@ -68,16 +68,14 @@ export function CancelPolicyForm({ designerId, initialValues }: CancelPolicyForm
   const cancelNotice = watch('cancelNotice');
   const selectedDays = watch('cancelBeforeDays');
 
-  const dayOptions: number[] = [...DAY_OPTIONS];
-  if (selectedDays != null && !dayOptions.includes(selectedDays)) {
-    dayOptions.push(selectedDays);
-    dayOptions.sort((a, b) => a - b);
-  }
+  // 범위(1~14일) 밖의 저장값은 선택지에 넣지 않는다. 플레이스홀더가 보이고 저장 시 다시 선택하라는 오류가 난다.
+  const isDayOption = (days: number): boolean => (DAY_OPTIONS as readonly number[]).includes(days);
 
   const onSubmit = handleSubmit(async (values) => {
     clearErrors('root');
 
-    const notice = values.cancelNotice.trim();
+    // 안내 문구 입력은 MANUAL에서만 보인다. 다른 정책으로 바꾸면 보이지 않는 이전 문구가 남지 않게 지운다.
+    const notice = values.cancelPolicy === 'MANUAL' ? values.cancelNotice.trim() : '';
 
     try {
       await updateCancelPolicy.mutateAsync({
@@ -174,7 +172,9 @@ export function CancelPolicyForm({ designerId, initialValues }: CancelPolicyForm
                       <select
                         id="cancel-before-days"
                         className="flex h-12 w-full items-center overflow-hidden rounded-[10px] border border-border-soft bg-surface px-3.5 text-sm font-normal leading-normal text-foreground"
-                        value={selectedDays ?? ''}
+                        value={
+                          selectedDays != null && isDayOption(selectedDays) ? selectedDays : ''
+                        }
                         onChange={(event) => {
                           const next = Number(event.target.value);
                           setValue('cancelBeforeDays', Number.isFinite(next) ? next : null, {
@@ -183,7 +183,7 @@ export function CancelPolicyForm({ designerId, initialValues }: CancelPolicyForm
                         }}
                       >
                         <option value="">기한을 선택하세요</option>
-                        {dayOptions.map((days) => (
+                        {DAY_OPTIONS.map((days) => (
                           <option key={days} value={days}>
                             예약 {days}일 전까지
                           </option>
