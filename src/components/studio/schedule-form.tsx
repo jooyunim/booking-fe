@@ -22,14 +22,6 @@ type ExceptionItem = {
   detail: string;
 };
 
-export type CancelPolicyId = 'ALWAYS' | 'BEFORE_DAYS' | 'NO_REFUND' | 'MANUAL';
-
-type CancelPolicyOption = {
-  id: CancelPolicyId;
-  title: string;
-  description: string;
-};
-
 const WEEKLY_DAYS: readonly WeeklyDay[] = [
   { day: '월', open: true, start: '10:00', end: '20:00' },
   { day: '화', open: true, start: '10:00', end: '20:00' },
@@ -53,33 +45,6 @@ const EXCEPTIONS: readonly ExceptionItem[] = [
   },
 ] as const;
 
-const CANCEL_POLICIES: readonly CancelPolicyOption[] = [
-  {
-    id: 'ALWAYS',
-    title: '언제든 취소할 수 있어요',
-    description: '고객이 언제든 취소하면 전액 환불돼요.',
-  },
-  {
-    id: 'BEFORE_DAYS',
-    title: '기한 내에만 취소할 수 있어요',
-    description: '예약일 N일 전까지만 취소할 수 있고, 전액 환불돼요.',
-  },
-  {
-    id: 'NO_REFUND',
-    title: '취소는 가능하지만 환불하지 않아요',
-    description: '취소 시 환불이 없다는 안내가 함께 표시돼요.',
-  },
-  {
-    id: 'MANUAL',
-    title: '디자이너가 확인 후 처리해요',
-    description: '고객은 취소를 요청하고, 디자이너가 승인·거절해요.',
-  },
-] as const;
-
-const CANCEL_BEFORE_DAYS_LABEL = '예약 3일 전까지';
-const MANUAL_NOTICE_DEFAULT = '취소를 원하시면 요청해 주세요. 확인 후 환불 여부를 알려드릴게요.';
-const MANUAL_NOTICE_COUNT = '34 / 200';
-
 function buildTimeOptions(): readonly string[] {
   const times: string[] = [];
   for (let hour = 8; hour <= 22; hour += 1) {
@@ -95,7 +60,6 @@ function buildTimeOptions(): readonly string[] {
 const TIME_OPTIONS = buildTimeOptions();
 
 type ScheduleFormProps = {
-  selectedPolicy?: CancelPolicyId;
   /** 월요일 시작 시간 선택 UI 열린 상태 (PC 드롭다운 / 모바일 시트) */
   timeOpen?: boolean;
 };
@@ -220,10 +184,7 @@ function TimeSelect({
   );
 }
 
-export function ScheduleForm({
-  selectedPolicy = 'BEFORE_DAYS',
-  timeOpen = false,
-}: ScheduleFormProps) {
+export function ScheduleForm({ timeOpen = false }: ScheduleFormProps) {
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col gap-3.5 md:gap-5">
       <section
@@ -333,117 +294,6 @@ export function ScheduleForm({
             </Fragment>
           ))}
         </div>
-      </section>
-
-      <section
-        aria-labelledby="studio-schedule-cancel-heading"
-        className="flex w-full flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-surface p-6"
-      >
-        <div className="flex w-full flex-col gap-[3px] overflow-hidden">
-          <h2
-            id="studio-schedule-cancel-heading"
-            className="text-lg font-bold leading-normal text-foreground"
-          >
-            취소 정책
-          </h2>
-          <p className="text-[13px] font-normal leading-normal text-muted">
-            고객이 예약을 취소할 때 적용돼요.
-          </p>
-        </div>
-
-        <ul role="radiogroup" aria-label="취소 정책" className="flex w-full flex-col gap-4">
-          {CANCEL_POLICIES.map((policy) => {
-            const selected = policy.id === selectedPolicy;
-
-            return (
-              <li key={policy.id} className="w-full">
-                <div
-                  role="radio"
-                  aria-checked={selected}
-                  className={`flex w-full flex-col overflow-hidden rounded-xl border p-4 ${
-                    selected
-                      ? 'gap-3 border-accent bg-role-selected'
-                      : 'border-border-soft bg-surface'
-                  }`}
-                >
-                  <div className="flex w-full items-start gap-3 overflow-hidden">
-                    <span
-                      aria-hidden
-                      className={`mt-0.5 flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border ${
-                        selected ? 'border-accent bg-accent' : 'border-border-soft bg-surface'
-                      }`}
-                    >
-                      {selected ? (
-                        <Icon src="/icons/check-white.svg" width={12} height={12} />
-                      ) : null}
-                    </span>
-
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 overflow-hidden">
-                      <div className="flex flex-wrap items-center gap-2 overflow-hidden">
-                        <p className="text-[15px] font-bold leading-normal text-foreground">
-                          {policy.title}
-                        </p>
-                        <span
-                          className={`overflow-hidden rounded-md px-2 py-0.5 text-[10px] font-medium leading-normal text-muted ${
-                            selected ? 'bg-surface' : 'bg-chip'
-                          }`}
-                        >
-                          {policy.id}
-                        </span>
-                      </div>
-                      <p className="text-[13px] font-normal leading-normal text-muted">
-                        {policy.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {selected && policy.id === 'BEFORE_DAYS' ? (
-                    <div className="flex w-full flex-col gap-2 overflow-hidden">
-                      <p className="text-sm font-medium leading-normal text-foreground">
-                        취소 가능 기한
-                      </p>
-                      <button
-                        type="button"
-                        className="flex h-12 w-full items-center justify-between overflow-hidden rounded-[10px] border border-border-soft bg-surface px-3.5 text-left text-sm font-normal leading-normal text-foreground"
-                      >
-                        {CANCEL_BEFORE_DAYS_LABEL}
-                        <Icon src="/icons/chevron-down-16.svg" width={16} height={16} />
-                      </button>
-                      <p className="text-xs font-normal leading-normal text-muted">
-                        예약일 기준 며칠 전까지 취소할 수 있는지 선택해요. (1일 ~ 14일)
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {selected && policy.id === 'MANUAL' ? (
-                    <div className="flex w-full flex-col gap-2 overflow-hidden">
-                      <label
-                        htmlFor="cancel-notice"
-                        className="text-sm font-medium leading-normal text-foreground"
-                      >
-                        취소 안내 문구
-                      </label>
-                      <textarea
-                        id="cancel-notice"
-                        name="cancelNotice"
-                        maxLength={200}
-                        rows={3}
-                        defaultValue={MANUAL_NOTICE_DEFAULT}
-                        className="h-24 w-full resize-none rounded-[10px] border border-border-soft bg-surface p-3.5 text-sm font-normal leading-normal text-foreground outline-none"
-                      />
-                      <p className="w-full text-right text-xs font-normal leading-normal text-hint">
-                        {MANUAL_NOTICE_COUNT}
-                      </p>
-                      <p className="text-xs font-normal leading-normal text-muted">
-                        고객이 취소를 요청할 때 모달에 표시돼요.
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
       </section>
 
       <div className="flex w-full items-start md:justify-end">

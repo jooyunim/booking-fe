@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { ExceptionModal, type ExceptionModalMode } from '@/components/studio/exception-modal';
-import { ScheduleForm, type CancelPolicyId } from '@/components/studio/schedule-form';
+import { CancelPolicyForm } from '@/components/studio/cancel-policy-form';
+import { ScheduleForm } from '@/components/studio/schedule-form';
 import { StudioShell } from '@/components/studio/shell';
+import { getSession } from '@/lib/auth/session';
+import { fetchDesignerById } from '@/lib/designer/api';
+import type { Designer } from '@/lib/designer/schema';
 
 type StudioSchedulePageProps = {
   searchParams: Promise<{
@@ -10,13 +14,6 @@ type StudioSchedulePageProps = {
     exception?: string;
   }>;
 };
-
-function resolvePolicy(value: string | undefined): CancelPolicyId {
-  if (value === 'manual') return 'MANUAL';
-  if (value === 'always') return 'ALWAYS';
-  if (value === 'no-refund') return 'NO_REFUND';
-  return 'BEFORE_DAYS';
-}
 
 function resolveExceptionMode(value: string | undefined): ExceptionModalMode | null {
   if (value === 'edit') return 'edit';
@@ -31,14 +28,43 @@ export const metadata: Metadata = {
 
 export default async function StudioSchedulePage({ searchParams }: StudioSchedulePageProps) {
   const params = await searchParams;
-  const selectedPolicy = resolvePolicy(params.policy);
   const timeOpen = params.time === '1';
   const exceptionMode = resolveExceptionMode(params.exception);
+  const session = await getSession();
+  const designerId = session?.designer?.id;
+
+  let designer: Designer | null = null;
+  let cancelPolicyError: string | null = null;
+
+  if (!session) {
+    cancelPolicyError = '취소 정책을 불러오려면 로그인이 필요합니다.';
+  } else if (!designerId) {
+    cancelPolicyError = '디자이너 프로필이 없습니다.';
+  } else {
+    try {
+      designer = await fetchDesignerById(designerId);
+    } catch {
+      cancelPolicyError = '취소 정책을 불러오지 못했습니다.';
+    }
+  }
 
   return (
     <>
       <StudioShell active="schedule" mobileTab="schedule">
-        <ScheduleForm selectedPolicy={selectedPolicy} timeOpen={timeOpen} />
+        <ScheduleForm timeOpen={timeOpen} />
+        {designer ? (
+          <CancelPolicyForm
+            designerId={designer.id}
+            initialValues={{
+              cancelPolicy: designer.cancelPolicy,
+              cancelBeforeDays: designer.cancelBeforeDays,
+              cancelNotice: designer.cancelNotice ?? '',
+            }}
+          />
+        ) : null}
+        {cancelPolicyError ? (
+          <p className="px-4 py-6 text-center text-sm text-muted md:px-0">{cancelPolicyError}</p>
+        ) : null}
       </StudioShell>
 
       {exceptionMode ? <ExceptionModal mode={exceptionMode} /> : null}

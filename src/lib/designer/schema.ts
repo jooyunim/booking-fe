@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const designerStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+const cancelPolicySchema = z.enum(['ALWAYS', 'BEFORE_DAYS', 'NO_REFUND', 'MANUAL']);
 
 const designerSchema = z.object({
   id: z.string(),
@@ -13,6 +14,9 @@ const designerSchema = z.object({
   regionSigungu: z.string().nullable(),
   status: designerStatusSchema,
   minPrice: z.number().int().nonnegative().nullable(),
+  cancelPolicy: cancelPolicySchema,
+  cancelBeforeDays: z.number().int().positive().nullable(),
+  cancelNotice: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().nullable(),
@@ -89,6 +93,7 @@ const scheduleExceptionListResponseSchema = z.object({
 });
 
 type Designer = z.infer<typeof designerSchema>;
+type CancelPolicy = z.infer<typeof cancelPolicySchema>;
 type DesignerListResponse = z.infer<typeof designerListResponseSchema>;
 type DesignerDetailResponse = z.infer<typeof designerDetailResponseSchema>;
 type DesignerService = z.infer<typeof designerServiceSchema>;
@@ -107,9 +112,11 @@ export {
   scheduleExceptionSchema,
   scheduleExceptionListResponseSchema,
   designerStatusSchema,
+  cancelPolicySchema,
 };
 export type {
   Designer,
+  CancelPolicy,
   DesignerListResponse,
   DesignerDetailResponse,
   DesignerService,
