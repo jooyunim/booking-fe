@@ -14,26 +14,11 @@ const appendUpstreamCookies = (response: NextResponse, upstream: Response): void
   }
 };
 
-const SESSION_HINT_COOKIE = 'session_hint';
-
-/**
- * 갱신 실패 시 이동. 로그인 표시(`session_hint`)를 지워 proxy가 다시 이곳으로 보내는 루프를 막는다.
- * - silent(공개 페이지): 비로그인으로 원래 페이지에 돌려보낸다
- * - 그 외(private): 로그인 화면으로 보낸다
- */
-const redirectAfterFailure = (target: URL): NextResponse => {
-  const response = NextResponse.redirect(target);
-  response.cookies.set(SESSION_HINT_COOKIE, '', { path: '/', maxAge: 0 });
-  return response;
-};
-
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const nextPath = safeNextPath(requestUrl.searchParams.get('next'));
-  const nextUrl = new URL(nextPath, requestUrl.origin);
   const loginUrl = new URL('/login', requestUrl.origin);
   loginUrl.searchParams.set('next', nextPath);
-  const failureUrl = requestUrl.searchParams.get('silent') === '1' ? nextUrl : loginUrl;
 
   const cookieStore = await cookies();
   const accessToken = cookieStore.get('access_token')?.value;
@@ -43,11 +28,11 @@ export async function GET(request: Request) {
   const session = await fetchSession(accessToken);
   if (session.status !== 'unauthenticated') {
     // `unavailable`이면 next로 보내 레이아웃이 에러로 끝낸다(재인증해도 해결되지 않음).
-    return NextResponse.redirect(nextUrl);
+    return NextResponse.redirect(new URL(nextPath, requestUrl.origin));
   }
 
   if (!refreshToken) {
-    return redirectAfterFailure(failureUrl);
+    return NextResponse.redirect(loginUrl);
   }
 
   try {
@@ -60,13 +45,13 @@ export async function GET(request: Request) {
     });
 
     if (!refreshResponse.ok) {
-      return redirectAfterFailure(failureUrl);
+      return NextResponse.redirect(loginUrl);
     }
 
-    const redirectResponse = NextResponse.redirect(nextUrl);
+    const redirectResponse = NextResponse.redirect(new URL(nextPath, requestUrl.origin));
     appendUpstreamCookies(redirectResponse, refreshResponse);
     return redirectResponse;
   } catch {
-    return redirectAfterFailure(failureUrl);
+    return NextResponse.redirect(loginUrl);
   }
 }
