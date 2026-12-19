@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiError, parseApiResponse } from '@/lib/api/envelope';
+import { ApiError, parseApiEnvelope, parseApiResponse } from '@/lib/api/envelope';
 
 let refreshInFlight: Promise<boolean> | null = null;
 
@@ -34,11 +34,7 @@ type ApiRequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
 };
 
-const apiRequest = async <T>(
-  path: string,
-  dataSchema: z.ZodType<T>,
-  options: ApiRequestOptions = {},
-): Promise<T> => {
+const fetchWithRefresh = async (path: string, options: ApiRequestOptions): Promise<Response> => {
   const headers = new Headers(options.headers);
   if (options.body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -52,18 +48,31 @@ const apiRequest = async <T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
 
-  let response = await execute();
+  const response = await execute();
 
   if (shouldAttemptRefresh(path, response.status)) {
     const refreshed = await refreshSession();
     if (refreshed) {
-      response = await execute();
+      return execute();
     }
   }
 
-  return parseApiResponse(response, dataSchema);
+  return response;
 };
+
+const apiRequest = async <T>(
+  path: string,
+  dataSchema: z.ZodType<T>,
+  options: ApiRequestOptions = {},
+): Promise<T> => parseApiResponse(await fetchWithRefresh(path, options), dataSchema);
+
+/** 성공 응답의 `data` 외 최상위 필드(`nextCursor` 등)까지 필요할 때 쓴다. */
+const apiRequestEnvelope = async <T>(
+  path: string,
+  envelopeSchema: z.ZodType<T>,
+  options: ApiRequestOptions = {},
+): Promise<T> => parseApiEnvelope(await fetchWithRefresh(path, options), envelopeSchema);
 
 const isApiError = (error: unknown): error is ApiError => error instanceof ApiError;
 
-export { apiRequest, isApiError, refreshSession };
+export { apiRequest, apiRequestEnvelope, isApiError, refreshSession };
