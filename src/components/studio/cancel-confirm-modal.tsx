@@ -1,3 +1,6 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import {
   Modal,
   ModalActions,
@@ -7,21 +10,36 @@ import {
   ModalSummary,
   ModalTitle,
 } from '@/components/modal';
+import { reservationErrorMessage } from '@/lib/reservation/error-message';
+import { formatServiceSummary, formatTimeRange, formatYmdLabel } from '@/lib/reservation/format';
+import { kstYmdOf } from '@/lib/reservation/kst';
+import { useDesignerCancelReservation } from '@/lib/reservation/queries';
+import type { Reservation } from '@/lib/reservation/schema';
 
 type CancelConfirmModalProps = {
-  customerName?: string;
-  serviceSummary?: string;
-  datetimeLabel?: string;
+  designerId: string;
+  reservation: Reservation;
+  /** 모달을 닫을 때(취소 완료 포함) 돌아갈 주소 */
+  closeHref: string;
 };
 
 export function CancelConfirmModal({
-  customerName = '박지후',
-  serviceSummary = '염색 · 90분',
-  datetimeLabel = '12월 5일 (토) 10:00–11:00',
+  designerId,
+  reservation,
+  closeHref,
 }: CancelConfirmModalProps) {
+  const router = useRouter();
+  const cancelReservation = useDesignerCancelReservation(designerId);
+  const close = () => router.replace(closeHref, { scroll: false });
+
+  const confirm = () => {
+    cancelReservation.mutate(reservation.id, { onSuccess: close });
+  };
+
   return (
     <Modal
       variant="auto"
+      onOverlayClick={cancelReservation.isPending ? undefined : close}
       aria-labelledby="studio-cancel-confirm-title"
       aria-describedby="studio-cancel-confirm-desc"
     >
@@ -35,15 +53,31 @@ export function CancelConfirmModal({
 
       <ModalSummary
         rows={[
-          { label: '고객', value: customerName },
-          { label: '시술', value: serviceSummary },
-          { label: '일시', value: datetimeLabel },
+          { label: '고객', value: reservation.client.name },
+          { label: '시술', value: formatServiceSummary(reservation.service) },
+          {
+            label: '일시',
+            value: `${formatYmdLabel(kstYmdOf(reservation.startAt))} ${formatTimeRange(
+              reservation.startAt,
+              reservation.endAt,
+            )}`,
+          },
         ]}
       />
 
+      {cancelReservation.isError ? (
+        <p role="alert" className="w-full text-sm font-medium text-danger">
+          {reservationErrorMessage(cancelReservation.error, '예약을 취소하지 못했어요.')}
+        </p>
+      ) : null}
+
       <ModalActions>
-        <ModalButton variant="secondary">돌아가기</ModalButton>
-        <ModalButton variant="danger">예약 취소</ModalButton>
+        <ModalButton variant="secondary" onClick={close} disabled={cancelReservation.isPending}>
+          돌아가기
+        </ModalButton>
+        <ModalButton variant="danger" onClick={confirm} disabled={cancelReservation.isPending}>
+          {cancelReservation.isPending ? '취소 중…' : '예약 취소'}
+        </ModalButton>
       </ModalActions>
     </Modal>
   );

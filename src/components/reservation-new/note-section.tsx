@@ -1,11 +1,21 @@
+import type { UseFormRegisterReturn } from 'react-hook-form';
 import { StepHeading } from './step-heading';
 
 type NoteSectionProps = {
   placeholder: string;
   countLabel: string;
+  maxLength: number;
+  registration: UseFormRegisterReturn<'requestMessage'>;
+  error?: string;
 };
 
-export function NoteSection({ placeholder, countLabel }: NoteSectionProps) {
+export function NoteSection({
+  placeholder,
+  countLabel,
+  maxLength,
+  registration,
+  error,
+}: NoteSectionProps) {
   return (
     <section
       aria-labelledby="reservation-step-4"
@@ -19,15 +29,17 @@ export function NoteSection({ placeholder, countLabel }: NoteSectionProps) {
         <span className="sr-only">추가 요청사항</span>
         <textarea
           rows={3}
-          maxLength={200}
+          maxLength={maxLength}
           placeholder={placeholder}
-          defaultValue=""
+          aria-invalid={error ? true : undefined}
           className="min-h-0 w-full flex-1 resize-none bg-transparent text-sm font-normal leading-normal text-foreground outline-none placeholder:text-hint"
+          {...registration}
         />
         <span className="shrink-0 self-end text-right text-xs font-normal leading-normal text-hint">
           {countLabel}
         </span>
       </label>
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
     </section>
   );
 }

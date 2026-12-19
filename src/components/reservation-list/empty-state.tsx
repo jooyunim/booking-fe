@@ -15,9 +15,9 @@ export function ReservationEmptyState() {
       </span>
 
       <div className="flex w-full flex-col items-center gap-2 overflow-hidden text-center leading-normal">
-        <h1 id="reservations-empty-title" className="text-2xl font-bold text-foreground">
+        <h2 id="reservations-empty-title" className="text-2xl font-bold text-foreground">
           예약 내역이 없어요
-        </h1>
+        </h2>
         <p className="w-full text-sm font-normal text-muted">
           마음에 드는 디자이너를 찾아 첫 예약을 해보세요.
         </p>
