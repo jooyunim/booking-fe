@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { StatusBadge, type ReservationStatus } from '@/components/reservation-list/status-badge';
 
@@ -13,7 +14,9 @@ export type ReservationPolicyNote = {
 };
 
 export type ReservationAction =
-  { type: 'cancel'; disabled?: boolean } | { type: 'cancel_request' } | { type: 'review' };
+  | { type: 'cancel'; href?: string; disabled?: boolean }
+  | { type: 'cancel_request' }
+  | { type: 'review'; href: string };
 
 export type ReservationCardData = {
   id: string;
@@ -21,6 +24,8 @@ export type ReservationCardData = {
   summary: string;
   status: ReservationStatus;
   expanded?: boolean;
+  /** 펼치기/접기 링크 */
+  toggleHref?: string;
   action?: ReservationAction;
   details?: readonly ReservationDetailRow[];
   policyNote?: ReservationPolicyNote;
@@ -36,6 +41,7 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
     summary,
     status,
     expanded = false,
+    toggleHref,
     action,
     details,
     policyNote,
@@ -66,21 +72,15 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
             </h2>
             <StatusBadge status={status} />
             {action?.type === 'review' ? (
-              <button
-                type="button"
+              <Link
+                href={action.href}
                 className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium leading-normal text-white"
               >
                 리뷰 쓰기
-              </button>
+              </Link>
             ) : null}
             <span className="min-w-0 flex-1" aria-hidden />
-            <span className="shrink-0 md:hidden" aria-hidden>
-              <Icon
-                src={expanded ? '/icons/chevron-up-20.svg' : '/icons/chevron-down-20.svg'}
-                width={20}
-                height={20}
-              />
-            </span>
+            <ExpandToggle expanded={expanded} href={toggleHref} className="shrink-0 md:hidden" />
           </div>
           <p className="w-full text-[13px] font-normal leading-normal text-muted">{summary}</p>
         </div>
@@ -88,17 +88,24 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
         {hasInlineAction ? (
           <div className="flex w-full shrink-0 items-center overflow-hidden md:w-auto md:gap-2.5">
             {action.type === 'cancel' ? (
-              <button
-                type="button"
-                disabled={action.disabled}
-                className={`flex flex-1 items-center justify-center rounded-[10px] px-[18px] py-3 text-sm font-medium leading-normal md:flex-none md:py-2.5 ${
-                  action.disabled
-                    ? 'bg-neutral-badge text-neutral-badge-fg'
-                    : 'border border-danger-border bg-surface text-danger'
-                }`}
-              >
-                취소
-              </button>
+              action.href && !action.disabled ? (
+                <Link
+                  href={action.href}
+                  replace
+                  scroll={false}
+                  className="flex flex-1 items-center justify-center rounded-[10px] border border-danger-border bg-surface px-[18px] py-3 text-sm font-medium leading-normal text-danger md:flex-none md:py-2.5"
+                >
+                  취소
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="flex flex-1 items-center justify-center rounded-[10px] bg-neutral-badge px-[18px] py-3 text-sm font-medium leading-normal text-neutral-badge-fg md:flex-none md:py-2.5"
+                >
+                  취소
+                </button>
+              )
             ) : null}
             {action.type === 'cancel_request' ? (
               <button
@@ -108,22 +115,18 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
                 취소 요청
               </button>
             ) : null}
-            <span className="hidden shrink-0 md:inline" aria-hidden>
-              <Icon
-                src={expanded ? '/icons/chevron-up-20.svg' : '/icons/chevron-down-20.svg'}
-                width={20}
-                height={20}
-              />
-            </span>
+            <ExpandToggle
+              expanded={expanded}
+              href={toggleHref}
+              className="hidden shrink-0 md:inline"
+            />
           </div>
         ) : (
-          <span className="hidden shrink-0 md:inline" aria-hidden>
-            <Icon
-              src={expanded ? '/icons/chevron-up-20.svg' : '/icons/chevron-down-20.svg'}
-              width={20}
-              height={20}
-            />
-          </span>
+          <ExpandToggle
+            expanded={expanded}
+            href={toggleHref}
+            className="hidden shrink-0 md:inline"
+          />
         )}
       </div>
 
@@ -157,6 +160,41 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
         </div>
       ) : null}
     </article>
+  );
+}
+
+type ExpandToggleProps = {
+  expanded: boolean;
+  href?: string;
+  className: string;
+};
+
+function ExpandToggle({ expanded, href, className }: ExpandToggleProps) {
+  const icon = (
+    <Icon
+      src={expanded ? '/icons/chevron-up-20.svg' : '/icons/chevron-down-20.svg'}
+      width={20}
+      height={20}
+    />
+  );
+  if (!href) {
+    return (
+      <span className={className} aria-hidden>
+        {icon}
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={href}
+      replace
+      scroll={false}
+      aria-expanded={expanded}
+      aria-label={expanded ? '상세 접기' : '상세 보기'}
+      className={className}
+    >
+      {icon}
+    </Link>
   );
 }
 

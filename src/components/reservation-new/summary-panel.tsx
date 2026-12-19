@@ -11,9 +11,18 @@ type SummaryPanelProps = {
   studio: string;
   rows: readonly SummaryRow[];
   notice: string;
+  submitting: boolean;
+  error?: string;
 };
 
-export function SummaryPanel({ designerName, studio, rows, notice }: SummaryPanelProps) {
+export function SummaryPanel({
+  designerName,
+  studio,
+  rows,
+  notice,
+  submitting,
+  error,
+}: SummaryPanelProps) {
   return (
     <aside
       aria-label="예약 요약"
@@ -56,11 +65,18 @@ export function SummaryPanel({ designerName, studio, rows, notice }: SummaryPane
         ))}
       </dl>
 
+      {error ? (
+        <p role="alert" className="w-full text-sm font-medium leading-normal text-danger">
+          {error}
+        </p>
+      ) : null}
+
       <button
-        type="button"
-        className="flex w-full items-center justify-center overflow-hidden rounded-xl bg-accent px-5 py-4 text-base font-medium leading-normal text-white"
+        type="submit"
+        disabled={submitting}
+        className="flex w-full items-center justify-center overflow-hidden rounded-xl bg-accent px-5 py-4 text-base font-medium leading-normal text-white disabled:opacity-60"
       >
-        예약하기
+        {submitting ? '예약 중…' : '예약하기'}
       </button>
 
       <p className="w-full text-xs font-normal leading-normal text-muted">{notice}</p>

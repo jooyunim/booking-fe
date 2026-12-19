@@ -27,10 +27,10 @@ export function DesignerDetailShell({ designerId, designer, children }: Designer
             <ContentTabs designerId={designerId} />
             {children}
           </section>
-          <BookingPanel />
+          <BookingPanel designerId={designerId} />
         </div>
       </main>
-      <MobileBookingBar />
+      <MobileBookingBar designerId={designerId} />
     </>
   );
 }
