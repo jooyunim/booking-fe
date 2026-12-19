@@ -56,6 +56,7 @@ export function NotificationItem({ notification, onRead, pending = false }: Noti
           </span>
         ) : null}
         <span className="block text-xs leading-normal text-hint">{timeLabel}</span>
+        {unread && onRead ? <span className="sr-only">안 읽음, 눌러서 읽음 처리</span> : null}
       </span>
 
       {unread ? (
@@ -72,9 +73,9 @@ export function NotificationItem({ notification, onRead, pending = false }: Noti
 
   if (unread && onRead) {
     return (
+      // aria-label을 붙이면 본문·시각이 접근 가능한 이름에서 빠지므로, 내용을 그대로 이름으로 쓴다.
       <button
         type="button"
-        aria-label={`${label}, 눌러서 읽음 처리`}
         aria-busy={pending}
         disabled={pending}
         onClick={onRead}
