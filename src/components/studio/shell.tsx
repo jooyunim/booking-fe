@@ -3,9 +3,10 @@ import { StudioBottomTabBar, type StudioTabActive } from '@/components/studio/bo
 import { StudioSidebar, type StudioSidebarActive } from '@/components/studio/sidebar';
 
 type StudioShellProps = {
-  active: StudioSidebarActive;
-  /** 모바일 하단 탭. 프로필·통계 등은 more */
-  mobileTab?: StudioTabActive;
+  /** 사이드바 메뉴에 없는 화면(알림 등)은 생략한다. */
+  active?: StudioSidebarActive;
+  /** 모바일 하단 탭. 프로필·통계 등은 more, 탭에 없는 화면은 `null` */
+  mobileTab?: StudioTabActive | null;
   children: ReactNode;
 };
 

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
+import { UnreadDot } from '@/components/notifications/unread-dot';
 import { ProfileMenu } from './profile-menu';
 
 const NAV_ITEMS = [
@@ -98,8 +99,9 @@ function GuestMobileActions() {
 function MemberMobileActions({ displayName }: { displayName?: string }) {
   return (
     <div className="flex h-8 items-center gap-4">
-      <Link href="/notifications" aria-label="알림" className="shrink-0">
+      <Link href="/notifications" aria-label="알림" className="relative shrink-0">
         <Icon src="/icons/bell.svg" width={26} height={26} />
+        <UnreadDot className="right-0.5 top-0.5 size-[9px]" />
       </Link>
       <ProfileMenu trigger="avatar" displayName={displayName} />
     </div>
@@ -129,8 +131,9 @@ function MemberAccount({ displayName }: { displayName?: string }) {
       <button type="button" aria-label="찜 목록" className="shrink-0">
         <Icon src="/icons/heart.svg" width={20} height={20} />
       </button>
-      <Link href="/notifications" aria-label="알림" className="shrink-0">
+      <Link href="/notifications" aria-label="알림" className="relative shrink-0">
         <Icon src="/icons/bell.svg" width={24} height={24} />
+        <UnreadDot className="right-0.5 top-0.5 size-2" />
       </Link>
       <ProfileMenu displayName={displayName} />
     </div>

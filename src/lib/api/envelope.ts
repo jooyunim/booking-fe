@@ -35,7 +35,11 @@ class ApiError extends Error {
   }
 }
 
-const parseApiResponse = async <T>(response: Response, dataSchema: z.ZodType<T>): Promise<T> => {
+// 성공 응답 전체(`data` 외 `nextCursor` 등 최상위 필드 포함)를 `envelopeSchema`로 파싱한다.
+const parseApiEnvelope = async <T>(
+  response: Response,
+  envelopeSchema: z.ZodType<T>,
+): Promise<T> => {
   let json: unknown;
   try {
     json = await response.json();
@@ -51,13 +55,18 @@ const parseApiResponse = async <T>(response: Response, dataSchema: z.ZodType<T>)
     throw new ApiError('INTERNAL_ERROR', '요청에 실패했습니다.', response.status);
   }
 
-  const success = apiSuccessSchema(dataSchema).safeParse(json);
+  const success = envelopeSchema.safeParse(json);
   if (!success.success) {
     throw new ApiError('INTERNAL_ERROR', '응답 형식이 올바르지 않습니다.', response.status);
   }
 
-  return success.data.data;
+  return success.data;
 };
 
-export { apiFailureSchema, apiSuccessSchema, ApiError, parseApiResponse };
+const parseApiResponse = async <T>(response: Response, dataSchema: z.ZodType<T>): Promise<T> => {
+  const envelope = await parseApiEnvelope(response, apiSuccessSchema(dataSchema));
+  return envelope.data;
+};
+
+export { apiFailureSchema, apiSuccessSchema, ApiError, parseApiEnvelope, parseApiResponse };
 export type { ApiSuccess, ApiFailure };
