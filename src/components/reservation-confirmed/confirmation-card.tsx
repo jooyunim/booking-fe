@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Icon } from '@/components/icon';
 
 export type ConfirmationRow = {
@@ -10,7 +11,9 @@ type ConfirmationCardProps = {
   description: string;
   rows: readonly ConfirmationRow[];
   primaryLabel: string;
+  primaryHref: string;
   secondaryLabel: string;
+  secondaryHref: string;
 };
 
 export function ConfirmationCard({
@@ -18,7 +21,9 @@ export function ConfirmationCard({
   description,
   rows,
   primaryLabel,
+  primaryHref,
   secondaryLabel,
+  secondaryHref,
 }: ConfirmationCardProps) {
   return (
     <section
@@ -48,19 +53,19 @@ export function ConfirmationCard({
         ))}
       </dl>
 
-      <button
-        type="button"
+      <Link
+        href={primaryHref}
         className="flex w-full items-center justify-center overflow-hidden rounded-xl bg-accent px-5 py-4 text-base font-medium leading-normal text-white"
       >
         {primaryLabel}
-      </button>
+      </Link>
 
-      <button
-        type="button"
+      <Link
+        href={secondaryHref}
         className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-border-soft bg-surface px-5 py-4 text-base font-medium leading-normal text-foreground"
       >
         {secondaryLabel}
-      </button>
+      </Link>
     </section>
   );
 }

@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         source: '/api/notifications/:path*',
         destination: `${backendUrl}/notifications/:path*`,
       },
+      {
+        // `/reservations/*`는 FE 페이지와 겹쳐 `/api/reservations` prefix로 BE에 보낸다.
+        source: '/api/reservations/:path*',
+        destination: `${backendUrl}/reservations/:path*`,
+      },
     ];
   },
 };
