@@ -32,6 +32,10 @@ const HUB_HEADERS: Record<string, StudioMobileHeaderProps> = {
     title: '프로필',
     showBack: true,
   },
+  '/studio/notifications': {
+    title: '알림',
+    backHref: '/studio/reservations',
+  },
   '/studio/services/new': {
     title: '시술 추가',
     backHref: '/studio/services',

@@ -21,6 +21,10 @@ export default async function NotificationsPage({ searchParams }: NotificationsP
     redirect('/auth/continue?next=%2Fnotifications');
   }
   const filter = parseNotificationFilter((await searchParams).filter);
+  // 디자이너는 디자이너 센터 헤더가 있는 알림 화면에서 본다.
+  if (user.role === 'DESIGNER') {
+    redirect(filter === 'all' ? '/studio/notifications' : `/studio/notifications?filter=${filter}`);
+  }
 
   return (
     <>
@@ -32,7 +36,12 @@ export default async function NotificationsPage({ searchParams }: NotificationsP
           className="flex w-full max-w-[760px] flex-col gap-3.5 md:gap-5"
         >
           {/* 필터가 바뀌면 다시 마운트해 읽음 처리 에러 등 이전 필터의 상태를 비운다. */}
-          <NotificationList key={filter} userId={user.id} filter={filter} />
+          <NotificationList
+            key={filter}
+            basePath="/notifications"
+            userId={user.id}
+            filter={filter}
+          />
         </section>
       </main>
     </>

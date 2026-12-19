@@ -45,7 +45,8 @@ const TABS = [
 }>;
 
 type StudioBottomTabBarProps = {
-  active: StudioTabActive;
+  /** `null`이면 선택된 탭 없음 (알림 등 탭에 없는 화면). */
+  active: StudioTabActive | null;
 };
 
 export function StudioBottomTabBar({ active }: StudioBottomTabBarProps) {

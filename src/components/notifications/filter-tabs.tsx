@@ -11,11 +11,8 @@ const FILTER_STATUS: Record<NotificationFilter, NotificationStatus | undefined> 
   read: 'READ',
 };
 
-const FILTER_HREF: Record<NotificationFilter, string> = {
-  all: '/notifications',
-  unread: '/notifications?filter=unread',
-  read: '/notifications?filter=read',
-};
+const filterHref = (basePath: string, filter: NotificationFilter): string =>
+  filter === 'all' ? basePath : `${basePath}?filter=${filter}`;
 
 const isNotificationFilter = (value: string): value is NotificationFilter =>
   (NOTIFICATION_FILTERS as readonly string[]).includes(value);
@@ -27,11 +24,13 @@ const parseNotificationFilter = (raw: string | string[] | undefined): Notificati
 };
 
 type FilterTabsProps = {
+  /** 고객 `/notifications`, 디자이너 `/studio/notifications` */
+  basePath: string;
   value: NotificationFilter;
   unreadCount: number | null;
 };
 
-export function FilterTabs({ value, unreadCount }: FilterTabsProps) {
+export function FilterTabs({ basePath, value, unreadCount }: FilterTabsProps) {
   const tabs: readonly { id: NotificationFilter; label: string }[] = [
     { id: 'all', label: '전체' },
     { id: 'unread', label: unreadCount === null ? '안 읽음' : `안 읽음 ${unreadCount}` },
@@ -46,7 +45,7 @@ export function FilterTabs({ value, unreadCount }: FilterTabsProps) {
           return (
             <li key={tab.id}>
               <Link
-                href={FILTER_HREF[tab.id]}
+                href={filterHref(basePath, tab.id)}
                 replace
                 scroll={false}
                 aria-current={active ? 'page' : undefined}

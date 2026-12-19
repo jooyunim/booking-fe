@@ -50,7 +50,8 @@ const NAV_ITEMS = [
 }>;
 
 type StudioSidebarProps = {
-  active: StudioSidebarActive;
+  /** 사이드바 메뉴에 없는 화면(알림 등)은 비워 둔다. */
+  active?: StudioSidebarActive;
 };
 
 export function StudioSidebar({ active }: StudioSidebarProps) {

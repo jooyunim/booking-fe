@@ -5,14 +5,14 @@ import { StudioProfileMenu } from '@/components/studio/profile-menu';
 
 function StudioNotification() {
   return (
-    <button
-      type="button"
+    <Link
+      href="/studio/notifications"
       aria-label="알림"
       className="relative flex size-[26px] shrink-0 items-center justify-center md:size-6"
     >
       <Icon src="/icons/bell.svg" width={20} height={20} />
       <UnreadDot className="right-0 top-px size-[9px]" />
-    </button>
+    </Link>
   );
 }
 

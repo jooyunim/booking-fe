@@ -33,11 +33,13 @@ const toItemData = (notification: Notification, now: Date) => {
 };
 
 type NotificationListProps = {
+  /** 필터 탭 링크 기준 경로 */
+  basePath: string;
   userId: string;
   filter: NotificationFilter;
 };
 
-export function NotificationList({ userId, filter }: NotificationListProps) {
+export function NotificationList({ basePath, userId, filter }: NotificationListProps) {
   const {
     data,
     isPending,
@@ -104,7 +106,7 @@ export function NotificationList({ userId, filter }: NotificationListProps) {
         </button>
       </div>
 
-      <FilterTabs value={filter} unreadCount={unreadCount} />
+      <FilterTabs basePath={basePath} value={filter} unreadCount={unreadCount} />
 
       {mutationError ? (
         <p role="alert" className="text-sm text-danger">
