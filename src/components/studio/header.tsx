@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
+import { UnreadDot } from '@/components/notifications/unread-dot';
 import { StudioProfileMenu } from '@/components/studio/profile-menu';
 
 function StudioNotification() {
@@ -10,7 +11,7 @@ function StudioNotification() {
       className="relative flex size-[26px] shrink-0 items-center justify-center md:size-6"
     >
       <Icon src="/icons/bell.svg" width={20} height={20} />
-      <span className="absolute right-0 top-px size-[9px] rounded-full bg-danger" aria-hidden />
+      <UnreadDot className="right-0 top-px size-[9px]" />
     </button>
   );
 }
