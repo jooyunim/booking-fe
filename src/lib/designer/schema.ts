@@ -92,7 +92,15 @@ const scheduleExceptionListResponseSchema = z.object({
   data: z.array(scheduleExceptionSchema),
 });
 
+/** `PATCH /designers/:id/status` 200 `data` (API_SPEC §2) */
+const designerStatusUpdateSchema = z.object({
+  designer: designerSchema,
+  canceledReservationCount: z.number().int().nonnegative(),
+});
+
 type Designer = z.infer<typeof designerSchema>;
+type DesignerStatus = z.infer<typeof designerStatusSchema>;
+type DesignerStatusUpdate = z.infer<typeof designerStatusUpdateSchema>;
 type CancelPolicy = z.infer<typeof cancelPolicySchema>;
 type DesignerListResponse = z.infer<typeof designerListResponseSchema>;
 type DesignerDetailResponse = z.infer<typeof designerDetailResponseSchema>;
@@ -112,10 +120,13 @@ export {
   scheduleExceptionSchema,
   scheduleExceptionListResponseSchema,
   designerStatusSchema,
+  designerStatusUpdateSchema,
   cancelPolicySchema,
 };
 export type {
   Designer,
+  DesignerStatus,
+  DesignerStatusUpdate,
   CancelPolicy,
   DesignerListResponse,
   DesignerDetailResponse,

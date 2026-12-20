@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { ActivityStatusModal } from '@/components/studio/activity-status-modal';
+import { ActivityStatusSection } from '@/components/studio/activity-status-section';
 import { ExceptionModal, type ExceptionModalMode } from '@/components/studio/exception-modal';
 import { CancelPolicyForm } from '@/components/studio/cancel-policy-form';
 import { ScheduleForm } from '@/components/studio/schedule-form';
 import { StudioShell } from '@/components/studio/shell';
-import { getSession } from '@/lib/auth/session';
-import { fetchDesignerById } from '@/lib/designer/api';
+import { fetchMyDesigner } from '@/lib/designer/my-designer';
 import type { Designer } from '@/lib/designer/schema';
 
 type StudioSchedulePageProps = {
@@ -12,6 +13,7 @@ type StudioSchedulePageProps = {
     policy?: string;
     time?: string;
     exception?: string;
+    activity?: string;
   }>;
 };
 
@@ -30,28 +32,30 @@ export default async function StudioSchedulePage({ searchParams }: StudioSchedul
   const params = await searchParams;
   const timeOpen = params.time === '1';
   const exceptionMode = resolveExceptionMode(params.exception);
-  const session = await getSession();
-  const designerId = session?.designer?.id;
+  const activityOpen = params.activity === '1';
 
+  // 본인 조회(`GET /designers/me`)라 활동 중지(`INACTIVE`) 중에도 불러온다. 공개 조회는 404 (OD-15).
   let designer: Designer | null = null;
-  let cancelPolicyError: string | null = null;
-
-  if (!session) {
-    cancelPolicyError = '취소 정책을 불러오려면 로그인이 필요합니다.';
-  } else if (!designerId) {
-    cancelPolicyError = '디자이너 프로필이 없습니다.';
-  } else {
-    try {
-      designer = await fetchDesignerById(designerId);
-    } catch {
-      cancelPolicyError = '취소 정책을 불러오지 못했습니다.';
+  let designerError: string | null = null;
+  try {
+    designer = await fetchMyDesigner();
+    if (!designer) {
+      designerError = '디자이너 프로필이 없습니다.';
     }
+  } catch {
+    designerError = '활동 상태와 취소 정책을 불러오지 못했습니다.';
   }
 
   return (
     <>
       <StudioShell active="schedule" mobileTab="schedule">
         <ScheduleForm timeOpen={timeOpen} />
+        {designer ? (
+          <ActivityStatusSection
+            status={designer.status}
+            confirmHref="/studio/schedule?activity=1"
+          />
+        ) : null}
         {designer ? (
           <CancelPolicyForm
             designerId={designer.id}
@@ -62,12 +66,19 @@ export default async function StudioSchedulePage({ searchParams }: StudioSchedul
             }}
           />
         ) : null}
-        {cancelPolicyError ? (
-          <p className="px-4 py-6 text-center text-sm text-muted md:px-0">{cancelPolicyError}</p>
+        {designerError ? (
+          <p className="px-4 py-6 text-center text-sm text-muted md:px-0">{designerError}</p>
         ) : null}
       </StudioShell>
 
       {exceptionMode ? <ExceptionModal mode={exceptionMode} /> : null}
+      {activityOpen && designer ? (
+        <ActivityStatusModal
+          designerId={designer.id}
+          currentStatus={designer.status}
+          closeHref="/studio/schedule"
+        />
+      ) : null}
     </>
   );
 }
